@@ -64,12 +64,6 @@ public class NoticeImage {
         // notice 필드는 나중에 attachToNotice 등을 통해 설정
     }
 
-    // Notice와 연결될 때 사용하는 생성자 (선택 사항)
-    public NoticeImage(Long userId, String storedName, String originalName, long fileSize, String mimeType, Notice notice) {
-        this(userId, storedName, originalName, fileSize, mimeType);
-        this.notice = notice;
-    }
-
 
     @PrePersist
     void onCreate() {
