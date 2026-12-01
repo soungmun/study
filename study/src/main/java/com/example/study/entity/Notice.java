@@ -100,6 +100,7 @@ public class Notice {
     }
 
     public void removeImage(NoticeImage image) {
+
         this.images.remove(image);
         if (image.getNotice() == this) { // 무한 루프 방지
             image.setNotice(null);

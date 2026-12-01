@@ -22,10 +22,6 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     // SQL: SELECT COUNT(*) FROM comment WHERE notice_id = ?
     long countByNoticeId(Long noticeId);
 
-    // 특정 공지사항의 댓글 전체 삭제 (공지 삭제 시 사용)
-    // SQL: DELETE FROM comment WHERE notice_id = ?
-    void deleteByNoticeId(Long noticeId);
-
     // 여러 공지사항의 댓글 수를 한 번에 조회 (N+1 방지)
     // SQL: SELECT notice_id, COUNT(*) FROM comment WHERE notice_id IN (...) GROUP BY notice_id
     // 반환: Object[]{ notice_id(Long), 댓글수(Long) } 리스트
