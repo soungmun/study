@@ -48,14 +48,15 @@ public class SecurityConfig {
                 // JSP 내부 forward 경로 및 에러 페이지 허용
                 .requestMatchers("/WEB-INF/**", "/error").permitAll()
                 // 정적 리소스
-                .requestMatchers("/favicon.ico", "/favicon.svg", "/static/**", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/favicon.ico", "/favicon.svg", "/static/**", "/css/**", "/js/**", "/images/**", "/hr/**").permitAll()
                 // 공개 API
                 .requestMatchers(
                     "/api/notices", "/api/notices/**",
                     "/api/books/**", "/api/weather/**", "/api/air/**",
                     "/api/places/**", "/api/stock/**", "/api/stocks/**", "/api/news/**",
                     "/uploads/**",
-                    "/swagger-ui/**", "/v3/api-docs/**"
+                    "/swagger-ui/**", "/v3/api-docs/**",
+                    "/api/hr/**"
                 ).permitAll()
                 .requestMatchers(
                     "/api/auth/**",

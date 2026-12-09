@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<w2:document
+    xmlns:w2="https://websquare.inswave.com/websquare/websquare"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    version="2.0">
+
+  <!-- ===== 데이터 영역 ===== -->
+  <w2:config>
+    <w2:dataMap id="dsMap_search">
+      <w2:columnInfo>
+        <w2:column id="empNo" dataType="text" defaultValue=""/>
+        <w2:column id="payYm" dataType="text" defaultValue=""/>
+      </w2:columnInfo>
+    </w2:dataMap>
+
+    <w2:dataList id="dsList_pay">
+      <w2:columnInfo>
+        <w2:column id="id"         dataType="text"/>
+        <w2:column id="empNo"      dataType="text"/>
+        <w2:column id="payYm"      dataType="text"/>
+        <w2:column id="basePay"    dataType="number"/>
+        <w2:column id="allowance"  dataType="number"/>
+        <w2:column id="deduction"  dataType="number"/>
+        <w2:column id="netPay"     dataType="number"/>
+        <w2:column id="payDate"    dataType="text"/>
+      </w2:columnInfo>
+    </w2:dataList>
+
+    <w2:dataMap id="dsMap_detail">
+      <w2:columnInfo>
+        <w2:column id="id"        dataType="text"   defaultValue=""/>
+        <w2:column id="empNo"     dataType="text"   defaultValue=""/>
+        <w2:column id="payYm"     dataType="text"   defaultValue=""/>
+        <w2:column id="basePay"   dataType="number" defaultValue="0"/>
+        <w2:column id="allowance" dataType="number" defaultValue="0"/>
+        <w2:column id="deduction" dataType="number" defaultValue="0"/>
+        <w2:column id="netPay"    dataType="number" defaultValue="0"/>
+        <w2:column id="payDate"   dataType="text"   defaultValue=""/>
+      </w2:columnInfo>
+    </w2:dataMap>
+  </w2:config>
+
+  <!-- ===== 서버 연동 ===== -->
+  <xf:submission id="sbm_list"   action="/api/hr/pay/list"       method="get"    ref="dsMap_search" replace="instance" targetID="dsList_pay" encoding="UTF-8"/>
+  <xf:submission id="sbm_save"   action="/api/hr/pay/save"       method="post"   ref="dsMap_detail" replace="none"     encoding="UTF-8" mediatype="application/json"/>
+  <xf:submission id="sbm_delete" action="/api/hr/pay/delete/{id}" method="delete" ref="dsMap_detail" replace="none"     encoding="UTF-8"/>
+
+  <!-- ===== 화면 UI ===== -->
+  <w2:contents>
+
+    <w2:box id="box_title" direction="horizontal" class="pageTitle">
+      <w2:text id="txt_title">급여 관리</w2:text>
+    </w2:box>
+
+    <!-- 조회 조건 -->
+    <w2:box id="box_search" direction="horizontal" class="searchArea">
+      <w2:label for="inp_empNo">사번</w2:label>
+      <w2:input id="inp_empNo" ref="dsMap_search.empNo" width="100"/>
+
+      <w2:label for="inp_payYm">급여연월</w2:label>
+      <w2:input id="inp_payYm" ref="dsMap_search.payYm" width="90" placeholder="YYYY-MM"/>
+
+      <w2:button id="btn_search" ev:onclick="fn_search()" class="btn-primary">조회</w2:button>
+      <w2:button id="btn_new"    ev:onclick="fn_new()"    class="btn-default">신규</w2:button>
+      <w2:button id="btn_save"   ev:onclick="fn_save()"   class="btn-success">저장</w2:button>
+      <w2:button id="btn_delete" ev:onclick="fn_delete()" class="btn-danger">삭제</w2:button>
+    </w2:box>
+
+    <!-- 목록 그리드 -->
+    <w2:gridView id="grd_pay" dataList="dsList_pay" scrollY="true" height="300" width="100%">
+      <w2:gridColumns>
+        <w2:column id="col_empNo" width="80">
+          <w2:columnHeader>사번</w2:columnHeader>
+          <w2:columnBody><w2:text ref="empNo" ev:onclick="fn_selectRow(rowIndex)"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_payYm" width="80">
+          <w2:columnHeader>급여연월</w2:columnHeader>
+          <w2:columnBody><w2:text ref="payYm"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_basePay" width="110">
+          <w2:columnHeader>기본급</w2:columnHeader>
+          <w2:columnBody><w2:text ref="basePay" format="#,###"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_allowance" width="110">
+          <w2:columnHeader>수당</w2:columnHeader>
+          <w2:columnBody><w2:text ref="allowance" format="#,###"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_deduction" width="110">
+          <w2:columnHeader>공제</w2:columnHeader>
+          <w2:columnBody><w2:text ref="deduction" format="#,###"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_netPay" width="120">
+          <w2:columnHeader>실지급액</w2:columnHeader>
+          <w2:columnBody><w2:text ref="netPay" format="#,###"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_payDate" width="100">
+          <w2:columnHeader>지급일</w2:columnHeader>
+          <w2:columnBody><w2:text ref="payDate"/></w2:columnBody>
+        </w2:column>
+      </w2:gridColumns>
+    </w2:gridView>
+
+    <!-- 상세 폼 -->
+    <w2:box id="box_detail" direction="vertical" class="detailArea">
+      <w2:box direction="horizontal">
+        <w2:label>사번 *</w2:label>
+        <w2:input id="inp_detEmpNo" ref="dsMap_detail.empNo" width="100"/>
+        <w2:label>급여연월 *</w2:label>
+        <w2:input id="inp_detPayYm" ref="dsMap_detail.payYm" width="90" placeholder="YYYY-MM"/>
+        <w2:label>지급일</w2:label>
+        <w2:dateInput id="dinp_payDate" ref="dsMap_detail.payDate" format="yyyy-MM-dd" width="130"/>
+      </w2:box>
+      <w2:box direction="horizontal">
+        <w2:label>기본급 *</w2:label>
+        <w2:input id="inp_basePay"   ref="dsMap_detail.basePay"   width="130" ev:onblur="fn_calcNetPay()"/>
+        <w2:label>수당</w2:label>
+        <w2:input id="inp_allowance" ref="dsMap_detail.allowance" width="130" ev:onblur="fn_calcNetPay()"/>
+        <w2:label>공제</w2:label>
+        <w2:input id="inp_deduction" ref="dsMap_detail.deduction" width="130" ev:onblur="fn_calcNetPay()"/>
+      </w2:box>
+      <w2:box direction="horizontal">
+        <w2:label>실지급액</w2:label>
+        <w2:input id="inp_netPay" ref="dsMap_detail.netPay" width="130" readonly="true" class="readonlyInput"/>
+      </w2:box>
+    </w2:box>
+
+  </w2:contents>
+
+  <!-- ===== 스크립트 ===== -->
+  <script type="text/javascript">
+    //<![CDATA[
+
+    function fn_init() {
+      var today = w2.date.format(new Date(), "yyyy-MM");
+      w2.dataMap.setColumnValue("dsMap_search", "payYm", today);
+      fn_search();
+    }
+
+    function fn_search() {
+      w2.submission.submit("sbm_list");
+    }
+
+    function fn_new() {
+      w2.dataMap.clear("dsMap_detail");
+      var today = w2.date.format(new Date(), "yyyy-MM");
+      w2.dataMap.setColumnValue("dsMap_detail", "payYm", today);
+      w2.dataMap.setColumnValue("dsMap_detail", "basePay",   0);
+      w2.dataMap.setColumnValue("dsMap_detail", "allowance", 0);
+      w2.dataMap.setColumnValue("dsMap_detail", "deduction", 0);
+      w2.dataMap.setColumnValue("dsMap_detail", "netPay",    0);
+    }
+
+    function fn_selectRow(rowIndex) {
+      var row = w2.dataList.getRowObject("dsList_pay", rowIndex);
+      w2.dataMap.setColumnValue("dsMap_detail", "id",        row.id);
+      w2.dataMap.setColumnValue("dsMap_detail", "empNo",     row.empNo);
+      w2.dataMap.setColumnValue("dsMap_detail", "payYm",     row.payYm);
+      w2.dataMap.setColumnValue("dsMap_detail", "basePay",   row.basePay);
+      w2.dataMap.setColumnValue("dsMap_detail", "allowance", row.allowance);
+      w2.dataMap.setColumnValue("dsMap_detail", "deduction", row.deduction);
+      w2.dataMap.setColumnValue("dsMap_detail", "netPay",    row.netPay);
+      w2.dataMap.setColumnValue("dsMap_detail", "payDate",   row.payDate);
+    }
+
+    function fn_calcNetPay() {
+      var base = Number(w2.dataMap.getColumnValue("dsMap_detail", "basePay"))   || 0;
+      var allow = Number(w2.dataMap.getColumnValue("dsMap_detail", "allowance")) || 0;
+      var ded   = Number(w2.dataMap.getColumnValue("dsMap_detail", "deduction")) || 0;
+      w2.dataMap.setColumnValue("dsMap_detail", "netPay", base + allow - ded);
+    }
+
+    function fn_save() {
+      if (!w2.dataMap.getColumnValue("dsMap_detail", "empNo")) {
+        w2.alert("사번을 입력해주세요."); return;
+      }
+      if (!w2.dataMap.getColumnValue("dsMap_detail", "payYm")) {
+        w2.alert("급여연월을 입력해주세요."); return;
+      }
+      fn_calcNetPay();
+      w2.submission.submit("sbm_save", {
+        success: function() {
+          w2.alert("저장되었습니다.");
+          fn_search();
+        }
+      });
+    }
+
+    function fn_delete() {
+      var id = w2.dataMap.getColumnValue("dsMap_detail", "id");
+      if (!id) { w2.alert("삭제할 항목을 선택해주세요."); return; }
+      w2.confirm("삭제하시겠습니까?", function(ok) {
+        if (!ok) return;
+        w2.submission.submit("sbm_delete", {
+          url: "/api/hr/pay/delete/" + id,
+          success: function() {
+            w2.alert("삭제되었습니다.");
+            w2.dataMap.clear("dsMap_detail");
+            fn_search();
+          }
+        });
+      });
+    }
+
+    w2.event.addEvent(document, "w2:load", fn_init);
+    //]]>
+  </script>
+
+</w2:document>

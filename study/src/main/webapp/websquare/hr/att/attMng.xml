@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<w2:document
+    xmlns:w2="https://websquare.inswave.com/websquare/websquare"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    version="2.0">
+
+  <!-- ===== 데이터 영역 ===== -->
+  <w2:config>
+    <w2:dataMap id="dsMap_search">
+      <w2:columnInfo>
+        <w2:column id="empNo" dataType="text" defaultValue=""/>
+        <w2:column id="from"  dataType="text" defaultValue=""/>
+        <w2:column id="to"    dataType="text" defaultValue=""/>
+      </w2:columnInfo>
+    </w2:dataMap>
+
+    <w2:dataList id="dsList_att">
+      <w2:columnInfo>
+        <w2:column id="id"          dataType="text"/>
+        <w2:column id="empNo"       dataType="text"/>
+        <w2:column id="workDate"    dataType="text"/>
+        <w2:column id="inTime"      dataType="text"/>
+        <w2:column id="outTime"     dataType="text"/>
+        <w2:column id="attendType"  dataType="text"/>
+        <w2:column id="note"        dataType="text"/>
+      </w2:columnInfo>
+    </w2:dataList>
+
+    <w2:dataMap id="dsMap_detail">
+      <w2:columnInfo>
+        <w2:column id="id"         dataType="text" defaultValue=""/>
+        <w2:column id="empNo"      dataType="text" defaultValue=""/>
+        <w2:column id="workDate"   dataType="text" defaultValue=""/>
+        <w2:column id="inTime"     dataType="text" defaultValue=""/>
+        <w2:column id="outTime"    dataType="text" defaultValue=""/>
+        <w2:column id="attendType" dataType="text" defaultValue="정상"/>
+        <w2:column id="note"       dataType="text" defaultValue=""/>
+      </w2:columnInfo>
+    </w2:dataMap>
+  </w2:config>
+
+  <!-- ===== 서버 연동 ===== -->
+  <xf:submission id="sbm_list"   action="/api/hr/att/list"       method="get"    ref="dsMap_search" replace="instance" targetID="dsList_att" encoding="UTF-8"/>
+  <xf:submission id="sbm_save"   action="/api/hr/att/save"       method="post"   ref="dsMap_detail" replace="none"     encoding="UTF-8" mediatype="application/json"/>
+  <xf:submission id="sbm_delete" action="/api/hr/att/delete/{id}" method="delete" ref="dsMap_detail" replace="none"     encoding="UTF-8"/>
+
+  <!-- ===== 화면 UI ===== -->
+  <w2:contents>
+
+    <w2:box id="box_title" direction="horizontal" class="pageTitle">
+      <w2:text id="txt_title">근태 관리</w2:text>
+    </w2:box>
+
+    <!-- 조회 조건 -->
+    <w2:box id="box_search" direction="horizontal" class="searchArea">
+      <w2:label for="inp_empNo">사번</w2:label>
+      <w2:input id="inp_empNo" ref="dsMap_search.empNo" width="100"/>
+
+      <w2:label for="dinp_from">시작일</w2:label>
+      <w2:dateInput id="dinp_from" ref="dsMap_search.from" format="yyyy-MM-dd" width="130"/>
+
+      <w2:label for="dinp_to">종료일</w2:label>
+      <w2:dateInput id="dinp_to" ref="dsMap_search.to" format="yyyy-MM-dd" width="130"/>
+
+      <w2:button id="btn_search" ev:onclick="fn_search()" class="btn-primary">조회</w2:button>
+      <w2:button id="btn_new"    ev:onclick="fn_new()"    class="btn-default">신규</w2:button>
+      <w2:button id="btn_save"   ev:onclick="fn_save()"   class="btn-success">저장</w2:button>
+      <w2:button id="btn_delete" ev:onclick="fn_delete()" class="btn-danger">삭제</w2:button>
+    </w2:box>
+
+    <!-- 목록 그리드 -->
+    <w2:gridView id="grd_att" dataList="dsList_att" scrollY="true" height="300" width="100%">
+      <w2:gridColumns>
+        <w2:column id="col_empNo" width="80">
+          <w2:columnHeader>사번</w2:columnHeader>
+          <w2:columnBody><w2:text ref="empNo" ev:onclick="fn_selectRow(rowIndex)"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_workDate" width="100">
+          <w2:columnHeader>근무일</w2:columnHeader>
+          <w2:columnBody><w2:text ref="workDate"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_inTime" width="80">
+          <w2:columnHeader>출근시간</w2:columnHeader>
+          <w2:columnBody><w2:text ref="inTime"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_outTime" width="80">
+          <w2:columnHeader>퇴근시간</w2:columnHeader>
+          <w2:columnBody><w2:text ref="outTime"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_attendType" width="80">
+          <w2:columnHeader>근태유형</w2:columnHeader>
+          <w2:columnBody><w2:text ref="attendType"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_note" width="200">
+          <w2:columnHeader>비고</w2:columnHeader>
+          <w2:columnBody><w2:text ref="note"/></w2:columnBody>
+        </w2:column>
+      </w2:gridColumns>
+    </w2:gridView>
+
+    <!-- 상세 폼 -->
+    <w2:box id="box_detail" direction="vertical" class="detailArea">
+      <w2:box direction="horizontal">
+        <w2:label>사번 *</w2:label>
+        <w2:input id="inp_detEmpNo" ref="dsMap_detail.empNo" width="100"/>
+        <w2:label>근무일 *</w2:label>
+        <w2:dateInput id="dinp_workDate" ref="dsMap_detail.workDate" format="yyyy-MM-dd" width="130"/>
+        <w2:label>근태유형</w2:label>
+        <w2:combo id="cmb_attendType" ref="dsMap_detail.attendType" width="100">
+          <w2:comboInfo>
+            <w2:item value="정상" label="정상"/>
+            <w2:item value="지각" label="지각"/>
+            <w2:item value="조퇴" label="조퇴"/>
+            <w2:item value="결근" label="결근"/>
+          </w2:comboInfo>
+        </w2:combo>
+      </w2:box>
+      <w2:box direction="horizontal">
+        <w2:label>출근시간</w2:label>
+        <w2:input id="inp_inTime" ref="dsMap_detail.inTime" width="80" placeholder="HH:mm:ss"/>
+        <w2:label>퇴근시간</w2:label>
+        <w2:input id="inp_outTime" ref="dsMap_detail.outTime" width="80" placeholder="HH:mm:ss"/>
+        <w2:label>비고</w2:label>
+        <w2:input id="inp_note" ref="dsMap_detail.note" width="250"/>
+      </w2:box>
+    </w2:box>
+
+  </w2:contents>
+
+  <!-- ===== 스크립트 ===== -->
+  <script type="text/javascript">
+    //<![CDATA[
+
+    function fn_init() {
+      var today = w2.date.format(new Date(), "yyyy-MM-dd");
+      var firstDay = today.substring(0, 7) + "-01";
+      w2.dataMap.setColumnValue("dsMap_search", "from", firstDay);
+      w2.dataMap.setColumnValue("dsMap_search", "to",   today);
+      fn_search();
+    }
+
+    function fn_search() {
+      w2.submission.submit("sbm_list");
+    }
+
+    function fn_new() {
+      w2.dataMap.clear("dsMap_detail");
+      var today = w2.date.format(new Date(), "yyyy-MM-dd");
+      w2.dataMap.setColumnValue("dsMap_detail", "workDate", today);
+      w2.dataMap.setColumnValue("dsMap_detail", "attendType", "정상");
+    }
+
+    function fn_selectRow(rowIndex) {
+      var row = w2.dataList.getRowObject("dsList_att", rowIndex);
+      w2.dataMap.setColumnValue("dsMap_detail", "id",         row.id);
+      w2.dataMap.setColumnValue("dsMap_detail", "empNo",      row.empNo);
+      w2.dataMap.setColumnValue("dsMap_detail", "workDate",   row.workDate);
+      w2.dataMap.setColumnValue("dsMap_detail", "inTime",     row.inTime);
+      w2.dataMap.setColumnValue("dsMap_detail", "outTime",    row.outTime);
+      w2.dataMap.setColumnValue("dsMap_detail", "attendType", row.attendType);
+      w2.dataMap.setColumnValue("dsMap_detail", "note",       row.note);
+    }
+
+    function fn_save() {
+      if (!w2.dataMap.getColumnValue("dsMap_detail", "empNo")) {
+        w2.alert("사번을 입력해주세요."); return;
+      }
+      if (!w2.dataMap.getColumnValue("dsMap_detail", "workDate")) {
+        w2.alert("근무일을 입력해주세요."); return;
+      }
+      w2.submission.submit("sbm_save", {
+        success: function() {
+          w2.alert("저장되었습니다.");
+          fn_search();
+        }
+      });
+    }
+
+    function fn_delete() {
+      var id = w2.dataMap.getColumnValue("dsMap_detail", "id");
+      if (!id) { w2.alert("삭제할 항목을 선택해주세요."); return; }
+      w2.confirm("삭제하시겠습니까?", function(ok) {
+        if (!ok) return;
+        w2.submission.submit("sbm_delete", {
+          url: "/api/hr/att/delete/" + id,
+          success: function() {
+            w2.alert("삭제되었습니다.");
+            w2.dataMap.clear("dsMap_detail");
+            fn_search();
+          }
+        });
+      });
+    }
+
+    w2.event.addEvent(document, "w2:load", fn_init);
+    //]]>
+  </script>
+
+</w2:document>

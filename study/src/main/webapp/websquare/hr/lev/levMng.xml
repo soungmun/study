@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<w2:document
+    xmlns:w2="https://websquare.inswave.com/websquare/websquare"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    version="2.0">
+
+  <!-- ===== 데이터 영역 ===== -->
+  <w2:config>
+    <w2:dataMap id="dsMap_search">
+      <w2:columnInfo>
+        <w2:column id="empNo"  dataType="text" defaultValue=""/>
+        <w2:column id="status" dataType="text" defaultValue=""/>
+      </w2:columnInfo>
+    </w2:dataMap>
+
+    <w2:dataList id="dsList_lev">
+      <w2:columnInfo>
+        <w2:column id="id"          dataType="text"/>
+        <w2:column id="empNo"       dataType="text"/>
+        <w2:column id="leaveType"   dataType="text"/>
+        <w2:column id="startDate"   dataType="text"/>
+        <w2:column id="endDate"     dataType="text"/>
+        <w2:column id="useDays"     dataType="text"/>
+        <w2:column id="reason"      dataType="text"/>
+        <w2:column id="status"      dataType="text"/>
+        <w2:column id="approverNo"  dataType="text"/>
+        <w2:column id="approvedAt"  dataType="text"/>
+      </w2:columnInfo>
+    </w2:dataList>
+
+    <w2:dataMap id="dsMap_detail">
+      <w2:columnInfo>
+        <w2:column id="id"        dataType="text" defaultValue=""/>
+        <w2:column id="empNo"     dataType="text" defaultValue=""/>
+        <w2:column id="leaveType" dataType="text" defaultValue="연차"/>
+        <w2:column id="startDate" dataType="text" defaultValue=""/>
+        <w2:column id="endDate"   dataType="text" defaultValue=""/>
+        <w2:column id="useDays"   dataType="text" defaultValue=""/>
+        <w2:column id="reason"    dataType="text" defaultValue=""/>
+        <w2:column id="status"    dataType="text" defaultValue="신청"/>
+        <w2:column id="approverNo" dataType="text" defaultValue=""/>
+      </w2:columnInfo>
+    </w2:dataMap>
+  </w2:config>
+
+  <!-- ===== 서버 연동 ===== -->
+  <xf:submission id="sbm_list"    action="/api/hr/lev/list"          method="get"  ref="dsMap_search" replace="instance" targetID="dsList_lev" encoding="UTF-8"/>
+  <xf:submission id="sbm_apply"   action="/api/hr/lev/apply"         method="post" ref="dsMap_detail" replace="none"     encoding="UTF-8" mediatype="application/json"/>
+  <xf:submission id="sbm_approve" action="/api/hr/lev/approve/{id}"  method="put"  ref="dsMap_detail" replace="none"     encoding="UTF-8"/>
+  <xf:submission id="sbm_reject"  action="/api/hr/lev/reject/{id}"   method="put"  ref="dsMap_detail" replace="none"     encoding="UTF-8"/>
+  <xf:submission id="sbm_delete"  action="/api/hr/lev/delete/{id}"   method="delete" ref="dsMap_detail" replace="none"   encoding="UTF-8"/>
+
+  <!-- ===== 화면 UI ===== -->
+  <w2:contents>
+
+    <w2:box id="box_title" direction="horizontal" class="pageTitle">
+      <w2:text id="txt_title">휴가 관리</w2:text>
+    </w2:box>
+
+    <!-- 조회 조건 -->
+    <w2:box id="box_search" direction="horizontal" class="searchArea">
+      <w2:label for="inp_empNo">사번</w2:label>
+      <w2:input id="inp_empNo" ref="dsMap_search.empNo" width="100"/>
+
+      <w2:label for="cmb_status">상태</w2:label>
+      <w2:combo id="cmb_status" ref="dsMap_search.status" width="100">
+        <w2:comboInfo>
+          <w2:item value=""   label="전체"/>
+          <w2:item value="신청" label="신청"/>
+          <w2:item value="승인" label="승인"/>
+          <w2:item value="반려" label="반려"/>
+        </w2:comboInfo>
+      </w2:combo>
+
+      <w2:button id="btn_search"  ev:onclick="fn_search()"  class="btn-primary">조회</w2:button>
+      <w2:button id="btn_new"     ev:onclick="fn_new()"     class="btn-default">신규</w2:button>
+      <w2:button id="btn_apply"   ev:onclick="fn_apply()"   class="btn-success">신청</w2:button>
+      <w2:button id="btn_approve" ev:onclick="fn_approve()" class="btn-info">승인</w2:button>
+      <w2:button id="btn_reject"  ev:onclick="fn_reject()"  class="btn-warning">반려</w2:button>
+      <w2:button id="btn_delete"  ev:onclick="fn_delete()"  class="btn-danger">삭제</w2:button>
+    </w2:box>
+
+    <!-- 목록 그리드 -->
+    <w2:gridView id="grd_lev" dataList="dsList_lev" scrollY="true" height="300" width="100%">
+      <w2:gridColumns>
+        <w2:column id="col_empNo" width="80">
+          <w2:columnHeader>사번</w2:columnHeader>
+          <w2:columnBody><w2:text ref="empNo" ev:onclick="fn_selectRow(rowIndex)"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_leaveType" width="80">
+          <w2:columnHeader>휴가유형</w2:columnHeader>
+          <w2:columnBody><w2:text ref="leaveType"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_startDate" width="100">
+          <w2:columnHeader>시작일</w2:columnHeader>
+          <w2:columnBody><w2:text ref="startDate"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_endDate" width="100">
+          <w2:columnHeader>종료일</w2:columnHeader>
+          <w2:columnBody><w2:text ref="endDate"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_useDays" width="70">
+          <w2:columnHeader>사용일수</w2:columnHeader>
+          <w2:columnBody><w2:text ref="useDays"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_reason" width="180">
+          <w2:columnHeader>사유</w2:columnHeader>
+          <w2:columnBody><w2:text ref="reason"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_status" width="70">
+          <w2:columnHeader>상태</w2:columnHeader>
+          <w2:columnBody><w2:text ref="status"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_approverNo" width="80">
+          <w2:columnHeader>승인자</w2:columnHeader>
+          <w2:columnBody><w2:text ref="approverNo"/></w2:columnBody>
+        </w2:column>
+      </w2:gridColumns>
+    </w2:gridView>
+
+    <!-- 상세 폼 -->
+    <w2:box id="box_detail" direction="vertical" class="detailArea">
+      <w2:box direction="horizontal">
+        <w2:label>사번 *</w2:label>
+        <w2:input id="inp_detEmpNo" ref="dsMap_detail.empNo" width="100"/>
+        <w2:label>휴가유형 *</w2:label>
+        <w2:combo id="cmb_leaveType" ref="dsMap_detail.leaveType" width="100">
+          <w2:comboInfo>
+            <w2:item value="연차"  label="연차"/>
+            <w2:item value="반차"  label="반차"/>
+            <w2:item value="병가"  label="병가"/>
+            <w2:item value="경조사" label="경조사"/>
+          </w2:comboInfo>
+        </w2:combo>
+        <w2:label>상태</w2:label>
+        <w2:input id="inp_detStatus" ref="dsMap_detail.status" width="80" readonly="true"/>
+      </w2:box>
+      <w2:box direction="horizontal">
+        <w2:label>시작일 *</w2:label>
+        <w2:dateInput id="dinp_startDate" ref="dsMap_detail.startDate" format="yyyy-MM-dd" width="130"/>
+        <w2:label>종료일 *</w2:label>
+        <w2:dateInput id="dinp_endDate"   ref="dsMap_detail.endDate"   format="yyyy-MM-dd" width="130"/>
+        <w2:label>사용일수 *</w2:label>
+        <w2:input id="inp_useDays" ref="dsMap_detail.useDays" width="60"/>
+      </w2:box>
+      <w2:box direction="horizontal">
+        <w2:label>사유</w2:label>
+        <w2:input id="inp_reason" ref="dsMap_detail.reason" width="400"/>
+        <w2:label>승인자사번</w2:label>
+        <w2:input id="inp_approverNo" ref="dsMap_detail.approverNo" width="100"/>
+      </w2:box>
+    </w2:box>
+
+  </w2:contents>
+
+  <!-- ===== 스크립트 ===== -->
+  <script type="text/javascript">
+    //<![CDATA[
+
+    function fn_init() {
+      fn_search();
+    }
+
+    function fn_search() {
+      w2.submission.submit("sbm_list");
+    }
+
+    function fn_new() {
+      w2.dataMap.clear("dsMap_detail");
+      w2.dataMap.setColumnValue("dsMap_detail", "leaveType", "연차");
+      w2.dataMap.setColumnValue("dsMap_detail", "status", "신청");
+    }
+
+    function fn_selectRow(rowIndex) {
+      var row = w2.dataList.getRowObject("dsList_lev", rowIndex);
+      w2.dataMap.setColumnValue("dsMap_detail", "id",         row.id);
+      w2.dataMap.setColumnValue("dsMap_detail", "empNo",      row.empNo);
+      w2.dataMap.setColumnValue("dsMap_detail", "leaveType",  row.leaveType);
+      w2.dataMap.setColumnValue("dsMap_detail", "startDate",  row.startDate);
+      w2.dataMap.setColumnValue("dsMap_detail", "endDate",    row.endDate);
+      w2.dataMap.setColumnValue("dsMap_detail", "useDays",    row.useDays);
+      w2.dataMap.setColumnValue("dsMap_detail", "reason",     row.reason);
+      w2.dataMap.setColumnValue("dsMap_detail", "status",     row.status);
+      w2.dataMap.setColumnValue("dsMap_detail", "approverNo", row.approverNo);
+    }
+
+    function fn_apply() {
+      if (!w2.dataMap.getColumnValue("dsMap_detail", "empNo")) {
+        w2.alert("사번을 입력해주세요."); return;
+      }
+      if (!w2.dataMap.getColumnValue("dsMap_detail", "startDate")) {
+        w2.alert("시작일을 입력해주세요."); return;
+      }
+      if (!w2.dataMap.getColumnValue("dsMap_detail", "useDays")) {
+        w2.alert("사용일수를 입력해주세요."); return;
+      }
+      w2.submission.submit("sbm_apply", {
+        success: function() {
+          w2.alert("휴가 신청이 완료되었습니다.");
+          fn_search();
+        }
+      });
+    }
+
+    function fn_approve() {
+      var id = w2.dataMap.getColumnValue("dsMap_detail", "id");
+      var approverNo = w2.dataMap.getColumnValue("dsMap_detail", "approverNo");
+      if (!id) { w2.alert("승인할 항목을 선택해주세요."); return; }
+      if (!approverNo) { w2.alert("승인자 사번을 입력해주세요."); return; }
+      w2.confirm("승인하시겠습니까?", function(ok) {
+        if (!ok) return;
+        w2.submission.submit("sbm_approve", {
+          url: "/api/hr/lev/approve/" + id + "?approverNo=" + approverNo,
+          success: function() {
+            w2.alert("승인되었습니다.");
+            fn_search();
+          }
+        });
+      });
+    }
+
+    function fn_reject() {
+      var id = w2.dataMap.getColumnValue("dsMap_detail", "id");
+      var approverNo = w2.dataMap.getColumnValue("dsMap_detail", "approverNo");
+      if (!id) { w2.alert("반려할 항목을 선택해주세요."); return; }
+      if (!approverNo) { w2.alert("반려자 사번을 입력해주세요."); return; }
+      w2.confirm("반려하시겠습니까?", function(ok) {
+        if (!ok) return;
+        w2.submission.submit("sbm_reject", {
+          url: "/api/hr/lev/reject/" + id + "?approverNo=" + approverNo,
+          success: function() {
+            w2.alert("반려되었습니다.");
+            fn_search();
+          }
+        });
+      });
+    }
+
+    function fn_delete() {
+      var id = w2.dataMap.getColumnValue("dsMap_detail", "id");
+      if (!id) { w2.alert("삭제할 항목을 선택해주세요."); return; }
+      w2.confirm("삭제하시겠습니까?", function(ok) {
+        if (!ok) return;
+        w2.submission.submit("sbm_delete", {
+          url: "/api/hr/lev/delete/" + id,
+          success: function() {
+            w2.alert("삭제되었습니다.");
+            w2.dataMap.clear("dsMap_detail");
+            fn_search();
+          }
+        });
+      });
+    }
+
+    w2.event.addEvent(document, "w2:load", fn_init);
+    //]]>
+  </script>
+
+</w2:document>
