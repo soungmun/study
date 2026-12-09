@@ -71,7 +71,6 @@ public class Comment {
     void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
-
     // --- 편의 메서드 추가 (양방향 관계 설정 시 유용) ---
     public void addLike(CommentLike commentLike) {
         this.likes.add(commentLike);

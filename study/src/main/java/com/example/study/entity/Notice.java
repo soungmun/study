@@ -33,6 +33,7 @@ public class Notice {
     @Column(nullable = false, length = 100)
     private String author;
 
+
     @Column(name = "author_id")
     private Long authorId;
 

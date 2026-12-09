@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<w2:document
+    xmlns:w2="https://websquare.inswave.com/websquare/websquare"
+    xmlns:xf="http://www.w3.org/2002/xforms"
+    xmlns:xi="http://www.w3.org/2001/XInclude"
+    version="2.0">
+
+  <!-- ===== 데이터 영역 ===== -->
+  <w2:config>
+    <!-- 조회 조건 -->
+    <w2:dataMap id="dsMap_search">
+      <w2:columnInfo>
+        <w2:column id="empNm"  dataType="text" defaultValue=""/>
+        <w2:column id="deptCd" dataType="text" defaultValue=""/>
+        <w2:column id="status" dataType="text" defaultValue=""/>
+        <w2:column id="empNo"  dataType="text" defaultValue=""/>
+      </w2:columnInfo>
+    </w2:dataMap>
+
+    <!-- 목록 -->
+    <w2:dataList id="dsList_emp">
+      <w2:columnInfo>
+        <w2:column id="id"       dataType="text"/>
+        <w2:column id="empNo"    dataType="text"/>
+        <w2:column id="empNm"    dataType="text"/>
+        <w2:column id="deptNm"   dataType="text"/>
+        <w2:column id="posNm"    dataType="text"/>
+        <w2:column id="email"    dataType="text"/>
+        <w2:column id="phone"    dataType="text"/>
+        <w2:column id="hireDate" dataType="text"/>
+        <w2:column id="status"   dataType="text"/>
+      </w2:columnInfo>
+    </w2:dataList>
+
+    <!-- 상세 폼 -->
+    <w2:dataMap id="dsMap_detail">
+      <w2:columnInfo>
+        <w2:column id="id"       dataType="text" defaultValue=""/>
+        <w2:column id="empNo"    dataType="text" defaultValue=""/>
+        <w2:column id="empNm"    dataType="text" defaultValue=""/>
+        <w2:column id="deptCd"   dataType="text" defaultValue=""/>
+        <w2:column id="deptNm"   dataType="text" defaultValue=""/>
+        <w2:column id="posCd"    dataType="text" defaultValue=""/>
+        <w2:column id="posNm"    dataType="text" defaultValue=""/>
+        <w2:column id="email"    dataType="text" defaultValue=""/>
+        <w2:column id="phone"    dataType="text" defaultValue=""/>
+        <w2:column id="hireDate" dataType="text" defaultValue=""/>
+        <w2:column id="status"   dataType="text" defaultValue="재직"/>
+      </w2:columnInfo>
+    </w2:dataMap>
+  </w2:config>
+
+  <!-- ===== 서버 연동 ===== -->
+  <xf:submission id="sbm_list"   action="/api/hr/emp/list"   method="get"    ref="dsMap_search" replace="instance" targetID="dsList_emp"   encoding="UTF-8"/>
+  <xf:submission id="sbm_detail" action="/api/hr/emp/detail" method="get"    ref="dsMap_search" replace="instance" targetID="dsMap_detail" encoding="UTF-8"/>
+  <xf:submission id="sbm_save"   action="/api/hr/emp/save"   method="post"   ref="dsMap_detail" replace="none"     encoding="UTF-8" mediatype="application/json"/>
+  <xf:submission id="sbm_delete" action="/api/hr/emp/delete" method="delete" ref="dsMap_search" replace="none"     encoding="UTF-8"/>
+
+  <!-- ===== 화면 UI ===== -->
+  <w2:contents>
+
+    <!-- 타이틀 -->
+    <w2:box id="box_title" direction="horizontal" class="pageTitle">
+      <w2:text id="txt_title">사원 관리</w2:text>
+    </w2:box>
+
+    <!-- 조회 조건 -->
+    <w2:box id="box_search" direction="horizontal" class="searchArea">
+      <w2:label for="inp_empNm">사원명</w2:label>
+      <w2:input id="inp_empNm" ref="dsMap_search.empNm" width="120"/>
+
+      <w2:label for="cmb_deptCd">부서</w2:label>
+      <w2:combo id="cmb_deptCd" ref="dsMap_search.deptCd" width="120">
+        <w2:comboInfo>
+          <w2:item value=""        label="전체"/>
+          <w2:item value="DEPT001" label="개발팀"/>
+          <w2:item value="DEPT002" label="영업팀"/>
+          <w2:item value="DEPT003" label="인사팀"/>
+          <w2:item value="DEPT004" label="재무팀"/>
+        </w2:comboInfo>
+      </w2:combo>
+
+      <w2:label for="cmb_status">재직상태</w2:label>
+      <w2:combo id="cmb_status" ref="dsMap_search.status" width="100">
+        <w2:comboInfo>
+          <w2:item value=""   label="전체"/>
+          <w2:item value="재직" label="재직"/>
+          <w2:item value="휴직" label="휴직"/>
+          <w2:item value="퇴직" label="퇴직"/>
+        </w2:comboInfo>
+      </w2:combo>
+
+      <w2:button id="btn_search" ev:onclick="fn_search()" class="btn-primary">조회</w2:button>
+      <w2:button id="btn_new"    ev:onclick="fn_new()"    class="btn-default">신규</w2:button>
+      <w2:button id="btn_save"   ev:onclick="fn_save()"   class="btn-success">저장</w2:button>
+      <w2:button id="btn_delete" ev:onclick="fn_delete()" class="btn-danger">삭제</w2:button>
+    </w2:box>
+
+    <!-- 목록 그리드 -->
+    <w2:gridView id="grd_emp" dataList="dsList_emp" scrollY="true" height="300" width="100%">
+      <w2:gridColumns>
+        <w2:column id="col_empNo" width="80">
+          <w2:columnHeader>사번</w2:columnHeader>
+          <w2:columnBody>
+            <w2:text ref="empNo" ev:onclick="fn_selectRow(rowIndex)"/>
+          </w2:columnBody>
+        </w2:column>
+        <w2:column id="col_empNm" width="100">
+          <w2:columnHeader>사원명</w2:columnHeader>
+          <w2:columnBody><w2:text ref="empNm"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_deptNm" width="100">
+          <w2:columnHeader>부서</w2:columnHeader>
+          <w2:columnBody><w2:text ref="deptNm"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_posNm" width="80">
+          <w2:columnHeader>직급</w2:columnHeader>
+          <w2:columnBody><w2:text ref="posNm"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_email" width="160">
+          <w2:columnHeader>이메일</w2:columnHeader>
+          <w2:columnBody><w2:text ref="email"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_phone" width="120">
+          <w2:columnHeader>연락처</w2:columnHeader>
+          <w2:columnBody><w2:text ref="phone"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_hireDate" width="100">
+          <w2:columnHeader>입사일</w2:columnHeader>
+          <w2:columnBody><w2:text ref="hireDate"/></w2:columnBody>
+        </w2:column>
+        <w2:column id="col_status" width="70">
+          <w2:columnHeader>상태</w2:columnHeader>
+          <w2:columnBody><w2:text ref="status"/></w2:columnBody>
+        </w2:column>
+      </w2:gridColumns>
+    </w2:gridView>
+
+    <!-- 상세 폼 -->
+    <w2:box id="box_detail" direction="vertical" class="detailArea">
+      <w2:box direction="horizontal">
+        <w2:label>사번 *</w2:label>
+        <w2:input id="inp_empNo"  ref="dsMap_detail.empNo"  width="120"/>
+        <w2:label>사원명 *</w2:label>
+        <w2:input id="inp_detEmpNm" ref="dsMap_detail.empNm" width="120"/>
+        <w2:label>이메일</w2:label>
+        <w2:input id="inp_email" ref="dsMap_detail.email" width="180"/>
+      </w2:box>
+      <w2:box direction="horizontal">
+        <w2:label>부서코드</w2:label>
+        <w2:combo id="cmb_detDeptCd" ref="dsMap_detail.deptCd" width="120">
+          <w2:comboInfo>
+            <w2:item value=""        label="선택"/>
+            <w2:item value="DEPT001" label="개발팀"/>
+            <w2:item value="DEPT002" label="영업팀"/>
+            <w2:item value="DEPT003" label="인사팀"/>
+            <w2:item value="DEPT004" label="재무팀"/>
+          </w2:comboInfo>
+        </w2:combo>
+        <w2:label>부서명</w2:label>
+        <w2:input id="inp_deptNm" ref="dsMap_detail.deptNm" width="120"/>
+        <w2:label>연락처</w2:label>
+        <w2:input id="inp_phone" ref="dsMap_detail.phone" width="130"/>
+      </w2:box>
+      <w2:box direction="horizontal">
+        <w2:label>직급코드</w2:label>
+        <w2:combo id="cmb_posCd" ref="dsMap_detail.posCd" width="120">
+          <w2:comboInfo>
+            <w2:item value=""      label="선택"/>
+            <w2:item value="POS01" label="사원"/>
+            <w2:item value="POS02" label="대리"/>
+            <w2:item value="POS03" label="과장"/>
+            <w2:item value="POS04" label="차장"/>
+            <w2:item value="POS05" label="부장"/>
+          </w2:comboInfo>
+        </w2:combo>
+        <w2:label>직급명</w2:label>
+        <w2:input id="inp_posNm" ref="dsMap_detail.posNm" width="80"/>
+        <w2:label>입사일</w2:label>
+        <w2:dateInput id="dinp_hireDate" ref="dsMap_detail.hireDate" format="yyyy-MM-dd" width="130"/>
+        <w2:label>재직상태</w2:label>
+        <w2:combo id="cmb_detStatus" ref="dsMap_detail.status" width="100">
+          <w2:comboInfo>
+            <w2:item value="재직" label="재직"/>
+            <w2:item value="휴직" label="휴직"/>
+            <w2:item value="퇴직" label="퇴직"/>
+          </w2:comboInfo>
+        </w2:combo>
+      </w2:box>
+    </w2:box>
+
+  </w2:contents>
+
+  <!-- ===== 스크립트 ===== -->
+  <script type="text/javascript">
+    //<![CDATA[
+
+    function fn_init() {
+      fn_search();
+    }
+
+    function fn_search() {
+      w2.submission.submit("sbm_list");
+    }
+
+    function fn_new() {
+      w2.dataMap.clear("dsMap_detail");
+    }
+
+    function fn_selectRow(rowIndex) {
+      var empNo = w2.dataList.getColumnValue("dsList_emp", rowIndex, "empNo");
+      w2.dataMap.setColumnValue("dsMap_search", "empNo", empNo);
+      w2.submission.submit("sbm_detail", {
+        success: function() {
+          w2.dataMap.setColumnValue("dsMap_search", "empNo", "");
+        }
+      });
+    }
+
+    function fn_save() {
+      var empNo = w2.dataMap.getColumnValue("dsMap_detail", "empNo");
+      var empNm = w2.dataMap.getColumnValue("dsMap_detail", "empNm");
+      if (!empNo) { w2.alert("사번을 입력해주세요."); return; }
+      if (!empNm) { w2.alert("사원명을 입력해주세요."); return; }
+
+      w2.submission.submit("sbm_save", {
+        success: function() {
+          w2.alert("저장되었습니다.");
+          fn_search();
+        }
+      });
+    }
+
+    function fn_delete() {
+      var empNo = w2.dataMap.getColumnValue("dsMap_detail", "empNo");
+      if (!empNo) { w2.alert("삭제할 사원을 선택해주세요."); return; }
+      w2.confirm("삭제하시겠습니까?", function(ok) {
+        if (!ok) return;
+        w2.dataMap.setColumnValue("dsMap_search", "empNo", empNo);
+        w2.submission.submit("sbm_delete", {
+          success: function() {
+            w2.alert("삭제되었습니다.");
+            w2.dataMap.clear("dsMap_detail");
+            fn_search();
+          }
+        });
+      });
+    }
+
+    w2.event.addEvent(document, "w2:load", fn_init);
+    //]]>
+  </script>
+
+</w2:document>

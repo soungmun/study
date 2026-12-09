@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -20,6 +21,7 @@ import java.time.LocalDateTime;
  * 결제 내역 데이터를 관리하는 엔티티 클래스입니다.
  * 사용자 결제 정보, 결제 상태, 주문 번호 등을 저장합니다.
  */
+@Data
 @Entity
 @Table(name = "payment")
 @Getter
