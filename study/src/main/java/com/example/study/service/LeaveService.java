@@ -69,6 +69,18 @@ public class LeaveService {
     }
 
     @Transactional
+    public LeaveResponse update(Long id, LeaveRequest req) {
+        Leave leave = leaveRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 휴가 신청 ID: " + id));
+        leave.setLeaveType(req.leaveType());
+        leave.setStartDate(req.startDate());
+        leave.setEndDate(req.endDate());
+        leave.setUseDays(req.useDays());
+        leave.setReason(req.reason());
+        return LeaveResponse.from(leaveRepository.save(leave));
+    }
+
+    @Transactional
     public void delete(Long id) {
         leaveRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 휴가 신청 ID: " + id));

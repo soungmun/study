@@ -31,6 +31,12 @@ public class LeaveController {
         return leaveService.apply(request);
     }
 
+    @PutMapping("/update/{id}")
+    public LeaveResponse update(@PathVariable Long id,
+                                @Valid @RequestBody LeaveRequest request) {
+        return leaveService.update(id, request);
+    }
+
     @PutMapping("/approve/{id}")
     public LeaveResponse approve(@PathVariable Long id,
                                  @RequestParam String approverNo) {
