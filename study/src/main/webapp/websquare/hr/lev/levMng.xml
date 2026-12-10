@@ -90,7 +90,8 @@
         </w2:column>
         <w2:column id="col_leaveType" width="80">
           <w2:columnHeader>휴가유형</w2:columnHeader>
-          <w2:columnBody><w2:text ref="leaveType"/></w2:columnBody>
+          <w2:columnBody><w2:text ref="leaveType"/>
+          </w2:columnBody>
         </w2:column>
         <w2:column id="col_startDate" width="100">
           <w2:columnHeader>시작일</w2:columnHeader>
@@ -163,7 +164,16 @@
     }
 
     function fn_search() {
-      w2.submission.submit("sbm_list");
+      w2.submission.submit("sbm_list", {
+        before: function() {
+          w2.dataList.clear("dsList_lev");
+        },
+        success: function() {
+        },
+        error: function() {
+          w2.alert("목록 조회 중 오류가 발생했습니다.");
+        }
+      });
     }
 
     function fn_new() {
@@ -196,9 +206,14 @@
         w2.alert("사용일수를 입력해주세요."); return;
       }
       w2.submission.submit("sbm_apply", {
+        before: function() {
+        },
         success: function() {
           w2.alert("휴가 신청이 완료되었습니다.");
           fn_search();
+        },
+        error: function() {
+          w2.alert("휴가 신청 중 오류가 발생했습니다.");
         }
       });
     }
@@ -212,9 +227,14 @@
         if (!ok) return;
         w2.submission.submit("sbm_approve", {
           url: "/api/hr/lev/approve/" + id + "?approverNo=" + approverNo,
+          before: function() {
+          },
           success: function() {
             w2.alert("승인되었습니다.");
             fn_search();
+          },
+          error: function() {
+            w2.alert("승인 처리 중 오류가 발생했습니다.");
           }
         });
       });
@@ -229,9 +249,14 @@
         if (!ok) return;
         w2.submission.submit("sbm_reject", {
           url: "/api/hr/lev/reject/" + id + "?approverNo=" + approverNo,
+          before: function() {
+          },
           success: function() {
             w2.alert("반려되었습니다.");
             fn_search();
+          },
+          error: function() {
+            w2.alert("반려 처리 중 오류가 발생했습니다.");
           }
         });
       });
@@ -244,10 +269,15 @@
         if (!ok) return;
         w2.submission.submit("sbm_delete", {
           url: "/api/hr/lev/delete/" + id,
+          before: function() {
+          },
           success: function() {
             w2.alert("삭제되었습니다.");
             w2.dataMap.clear("dsMap_detail");
             fn_search();
+          },
+          error: function() {
+            w2.alert("삭제 처리 중 오류가 발생했습니다.");
           }
         });
       });

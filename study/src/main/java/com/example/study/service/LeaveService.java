@@ -20,6 +20,7 @@ public class LeaveService {
         this.leaveRepository = leaveRepository;
     }
 
+    // 조건에 따라 동적으로 쿼리 분기 (사번+상태 / 사번만 / 상태만 / 전체)
     public List<LeaveResponse> search(String empNo, String status) {
         List<Leave> result;
 
@@ -36,6 +37,7 @@ public class LeaveService {
         return result.stream().map(LeaveResponse::from).toList();
     }
 
+    // 신규 휴가 신청 - 초기 상태는 엔티티 기본값(신청)으로 설정됨
     @Transactional
     public LeaveResponse apply(LeaveRequest req) {
         Leave leave = new Leave();
@@ -45,9 +47,11 @@ public class LeaveService {
         leave.setEndDate(req.endDate());
         leave.setUseDays(req.useDays());
         leave.setReason(req.reason());
+        // save 후 반환된 엔티티(id 포함)를 DTO로 변환해서 반환
         return LeaveResponse.from(leaveRepository.save(leave));
     }
 
+    // 휴가 승인 - 상태를 "승인"으로 변경하고 승인자/승인일시 기록
     @Transactional
     public LeaveResponse approve(Long id, String approverNo) {
         Leave leave = leaveRepository.findById(id)
@@ -58,6 +62,7 @@ public class LeaveService {
         return LeaveResponse.from(leaveRepository.save(leave));
     }
 
+    // 휴가 반려 - 상태를 "반려"로 변경하고 반려자/처리일시 기록
     @Transactional
     public LeaveResponse reject(Long id, String approverNo) {
         Leave leave = leaveRepository.findById(id)
@@ -68,6 +73,7 @@ public class LeaveService {
         return LeaveResponse.from(leaveRepository.save(leave));
     }
 
+    // 휴가 내용 수정 - 사번/상태는 변경하지 않고 신청 내용만 갱신
     @Transactional
     public LeaveResponse update(Long id, LeaveRequest req) {
         Leave leave = leaveRepository.findById(id)
@@ -80,6 +86,7 @@ public class LeaveService {
         return LeaveResponse.from(leaveRepository.save(leave));
     }
 
+    // 휴가 삭제 - 존재 여부 확인 후 삭제 (없으면 예외 발생)
     @Transactional
     public void delete(Long id) {
         leaveRepository.findById(id)
