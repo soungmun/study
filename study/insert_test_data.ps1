@@ -31,7 +31,7 @@ Write-Host '=== 근태 삽입 ==='
 foreach ($a in $atts) {
   $json = $a | ConvertTo-Json -Compress
   $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
-  $r = Invoke-RestMethod -Method POST -Uri "$url/att/save" -ContentType "application/json; charset=utf-8" -Body $bytes
+  $r = Invoke-RestMethod -Method POST -Uri "$url" -ContentType "application/json; charset=utf-8" -Body $bytes
   Write-Host "  $($r.empNo) $($r.workDate) $($r.attendType) OK"
 }
 

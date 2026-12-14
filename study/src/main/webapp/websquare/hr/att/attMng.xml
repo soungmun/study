@@ -42,8 +42,8 @@
 
   <!-- ===== 서버 연동 ===== -->
   <xf:submission id="sbm_list"   action="/api/hr/att/list"       method="get"    ref="dsMap_search" replace="instance" targetID="dsList_att" encoding="UTF-8"/>
-  <xf:submission id="sbm_save"   action="/api/hr/att/save"       method="post"   ref="dsMap_detail" replace="none"     encoding="UTF-8" mediatype="application/json"/>
-  <xf:submission id="sbm_delete" action="/api/hr/att/delete/{id}" method="delete" ref="dsMap_detail" replace="none"     encoding="UTF-8"/>
+  <xf:submission id="sbm_save"   action="/api/hr"       method="post"   ref="dsMap_detail" replace="none"     encoding="UTF-8" mediatype="application/json"/>
+  <xf:submission id="sbm_delete" action="{id}" method="delete" ref="dsMap_detail" replace="none"     encoding="UTF-8"/>
 
   <!-- ===== 화면 UI ===== -->
   <w2:contents>
@@ -183,7 +183,7 @@
       w2.confirm("삭제하시겠습니까?", function(ok) {
         if (!ok) return;
         w2.submission.submit("sbm_delete", {
-          url: "/api/hr/att/delete/" + id,
+          url: "" + id,
           success: function() {
             w2.alert("삭제되었습니다.");
             w2.dataMap.clear("dsMap_detail");
