@@ -175,7 +175,6 @@
       if(!w2.dataMap.getColumnValue("dsMap_detail", "outTime")){
          w2.alert("종료시간을 입력해주세요."); return;
       }
-
      w2.submission.submit("sbm_save", {
         success: function() {
           w2.alert("저장되었습니다.");
