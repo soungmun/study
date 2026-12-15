@@ -141,7 +141,19 @@
     }
 
     function fn_search() {
-      w2.submission.submit("sbm_list");
+      w2.submission.submit("sbm_list", {
+        before: function() {
+          w2.dataList.clear("dsList_att");
+          w2.w2widget.setDisabled("btn_search", true);
+        },
+        success: function() {
+          w2.w2widget.setDisabled("btn_search", false);
+        },
+        error: function() {
+          w2.w2widget.setDisabled("btn_search", false);
+          w2.alert("목록 조회 중 오류가 발생했습니다.");
+        }
+      });
     }
 
     function fn_new() {
@@ -175,10 +187,18 @@
       if(!w2.dataMap.getColumnValue("dsMap_detail", "outTime")){
          w2.alert("종료시간을 입력해주세요."); return;
       }
-     w2.submission.submit("sbm_save", {
+      w2.submission.submit("sbm_save", {
+        before: function() {
+          w2.w2widget.setDisabled("btn_save", true);
+        },
         success: function() {
+          w2.w2widget.setDisabled("btn_save", false);
           w2.alert("저장되었습니다.");
           fn_search();
+        },
+        error: function() {
+          w2.w2widget.setDisabled("btn_save", false);
+          w2.alert("저장 중 오류가 발생했습니다.");
         }
       });
     }
@@ -190,10 +210,18 @@
         if (!ok) return;
         w2.submission.submit("sbm_delete", {
           url: "" + id,
+          before: function() {
+            w2.w2widget.setDisabled("btn_delete", true);
+          },
           success: function() {
+            w2.w2widget.setDisabled("btn_delete", false);
             w2.alert("삭제되었습니다.");
             w2.dataMap.clear("dsMap_detail");
             fn_search();
+          },
+          error: function() {
+            w2.w2widget.setDisabled("btn_delete", false);
+            w2.alert("삭제 중 오류가 발생했습니다.");
           }
         });
       });

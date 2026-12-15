@@ -167,10 +167,13 @@
       w2.submission.submit("sbm_list", {
         before: function() {
           w2.dataList.clear("dsList_lev");
+          w2.w2widget.setDisabled("btn_search", true);
         },
         success: function() {
+          w2.w2widget.setDisabled("btn_search", false);
         },
         error: function() {
+          w2.w2widget.setDisabled("btn_search", false);
           w2.alert("목록 조회 중 오류가 발생했습니다.");
         }
       });
@@ -207,12 +210,15 @@
       }
       w2.submission.submit("sbm_apply", {
         before: function() {
+          w2.w2widget.setDisabled("btn_apply", true);
         },
         success: function() {
+          w2.w2widget.setDisabled("btn_apply", false);
           w2.alert("휴가 신청이 완료되었습니다.");
           fn_search();
         },
         error: function() {
+          w2.w2widget.setDisabled("btn_apply", false);
           w2.alert("휴가 신청 중 오류가 발생했습니다.");
         }
       });
@@ -228,12 +234,15 @@
         w2.submission.submit("sbm_approve", {
           url: "/api/hr/lev/approve/" + id + "?approverNo=" + approverNo,
           before: function() {
+            w2.w2widget.setDisabled("btn_approve", true);
           },
           success: function() {
+            w2.w2widget.setDisabled("btn_approve", false);
             w2.alert("승인되었습니다.");
             fn_search();
           },
           error: function() {
+            w2.w2widget.setDisabled("btn_approve", false);
             w2.alert("승인 처리 중 오류가 발생했습니다.");
           }
         });
@@ -250,12 +259,15 @@
         w2.submission.submit("sbm_reject", {
           url: "/api/hr/lev/reject/" + id + "?approverNo=" + approverNo,
           before: function() {
+            w2.w2widget.setDisabled("btn_reject", true);
           },
           success: function() {
+            w2.w2widget.setDisabled("btn_reject", false);
             w2.alert("반려되었습니다.");
             fn_search();
           },
           error: function() {
+            w2.w2widget.setDisabled("btn_reject", false);
             w2.alert("반려 처리 중 오류가 발생했습니다.");
           }
         });
@@ -270,13 +282,16 @@
         w2.submission.submit("sbm_delete", {
           url: "/api/hr/lev/delete/" + id,
           before: function() {
+            w2.w2widget.setDisabled("btn_delete", true);
           },
           success: function() {
+            w2.w2widget.setDisabled("btn_delete", false);
             w2.alert("삭제되었습니다.");
             w2.dataMap.clear("dsMap_detail");
             fn_search();
           },
           error: function() {
+            w2.w2widget.setDisabled("btn_delete", false);
             w2.alert("삭제 처리 중 오류가 발생했습니다.");
           }
         });
