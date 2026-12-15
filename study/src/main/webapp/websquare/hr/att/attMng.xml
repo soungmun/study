@@ -169,7 +169,13 @@
       if (!w2.dataMap.getColumnValue("dsMap_detail", "workDate")) {
         w2.alert("근무일을 입력해주세요."); return;
       }
-      w2.submission.submit("sbm_save", {
+      if(!w2.dataMap.getColumnValue("dsMap_detail", "inTime")){
+         w2.alert("시작시간을 입력해주세요."); return;
+      }
+      if(!w2.dataMap.getColumnValue("dsMap_detail", "outTime")){
+         w2.alert("시작시간을 입력해주세요."); return;
+      }
+     w2.submission.submit("sbm_save", {
         success: function() {
           w2.alert("저장되었습니다.");
           fn_search();
