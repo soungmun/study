@@ -33,13 +33,6 @@ public class LeaveController {
         return leaveService.apply(request);
     }
 
-    // 휴가 수정 - ID로 대상 특정, 요청 본문으로 내용 갱신
-    @PutMapping("/update/{id}")
-    public LeaveResponse update(@PathVariable Long id,
-                                @Valid @RequestBody LeaveRequest request) {
-        return leaveService.update(id, request);
-    }
-
     // 휴가 승인 - 승인자 사번을 쿼리 파라미터로 전달
     @PutMapping("/approve/{id}")
     public LeaveResponse approve(@PathVariable Long id,

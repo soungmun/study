@@ -39,9 +39,7 @@ public class EmployeeService {
         } else {
             result = employeeRepository.findAll();
         }
-
         return result.stream().map(EmployeeResponse::from).toList();
-
     }
 
     public EmployeeResponse findByEmpNo(String empNo) {

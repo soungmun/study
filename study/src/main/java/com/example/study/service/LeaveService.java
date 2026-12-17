@@ -10,6 +10,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class LeaveService {
@@ -33,7 +34,6 @@ public class LeaveService {
         } else {
             result = leaveRepository.findAll();
         }
-
         return result.stream().map(LeaveResponse::from).toList();
     }
 
@@ -70,19 +70,6 @@ public class LeaveService {
         leave.setStatus("반려");
         leave.setApproverNo(approverNo);
         leave.setApprovedAt(LocalDateTime.now());
-        return LeaveResponse.from(leaveRepository.save(leave));
-    }
-
-    // 휴가 내용 수정 - 사번/상태는 변경하지 않고 신청 내용만 갱신
-    @Transactional
-    public LeaveResponse update(Long id, LeaveRequest req) {
-        Leave leave = leaveRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 휴가 신청 ID: " + id));
-        leave.setLeaveType(req.leaveType());
-        leave.setStartDate(req.startDate());
-        leave.setEndDate(req.endDate());
-        leave.setUseDays(req.useDays());
-        leave.setReason(req.reason());
         return LeaveResponse.from(leaveRepository.save(leave));
     }
 
