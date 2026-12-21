@@ -1,10 +1,9 @@
 package com.example.study.controller;
 
+import com.example.study.dto.request.EmailReq;
+import com.example.study.dto.request.VerifyReq;
 import com.example.study.dto.response.MessageResponse;
 import com.example.study.service.EmailVerificationService;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -50,12 +49,4 @@ public class EmailVerificationController {
         }
     }
 
-    public record EmailReq(
-            @NotBlank @Email String email
-    ) {}
-
-    public record VerifyReq(
-            @NotBlank @Email String email,
-            @NotBlank @Pattern(regexp = "\\d{6}", message = "6자리 숫자") String code
-    ) {}
 }

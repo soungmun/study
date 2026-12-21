@@ -24,7 +24,6 @@ public class LeaveService {
     // 조건에 따라 동적으로 쿼리 분기 (사번+상태 / 사번만 / 상태만 / 전체)
     public List<LeaveResponse> search(String empNo, String status) {
         List<Leave> result;
-
         if (StringUtils.hasText(empNo) && StringUtils.hasText(status)) {
             result = leaveRepository.findByEmpNoAndStatus(empNo, status);
         } else if (StringUtils.hasText(empNo)) {
@@ -35,7 +34,7 @@ public class LeaveService {
             result = leaveRepository.findAll();
         }
         return result.stream().map(LeaveResponse::from).toList();
-    }
+ }
 
     // 신규 휴가 신청 - 초기 상태는 엔티티 기본값(신청)으로 설정됨
     @Transactional

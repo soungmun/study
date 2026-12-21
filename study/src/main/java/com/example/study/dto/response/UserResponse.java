@@ -11,6 +11,7 @@ public record UserResponse(
         String nickname,
         String profileImage,
         String email,
+
         boolean notificationOptIn,
         String role
 ) {

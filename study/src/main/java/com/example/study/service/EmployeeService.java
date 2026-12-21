@@ -45,8 +45,7 @@ public class EmployeeService {
     public EmployeeResponse findByEmpNo(String empNo) {
         return employeeRepository.findByEmpNo(empNo)
                 .map(EmployeeResponse::from)
-
-                        .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사번입니다: " + empNo));
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사번입니다: " + empNo));
     }
 
     @Transactional
