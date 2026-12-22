@@ -10,8 +10,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     Optional<Employee> findByEmpNo(String empNo);
 
-    boolean existsByEmpNo(String empNo);
-
     List<Employee> findByEmpNmContainingAndStatus(String empNm, String status);
 
     List<Employee> findByEmpNmContaining(String empNm);

@@ -31,9 +31,6 @@ public interface NoticeLikeRepository extends JpaRepository<NoticeLike, Long> {
     @Query("SELECT l.notice.id, COUNT(l) FROM NoticeLike l WHERE l.notice.id IN :ids GROUP BY l.notice.id")
     List<Object[]> countGroupByNoticeIds(@Param("ids") Collection<Long> ids);
 
-    // 특정 공지사항의 좋아요 목록 최신순 조회
-    // SQL: SELECT * FROM notice_like WHERE notice_id = ? ORDER BY created_at DESC
-    List<NoticeLike> findByNoticeOrderByCreatedAtDesc(Notice notice);
 
     // 특정 사용자가 누른 공지사항 좋아요 전체 삭제 (회원 탈퇴 시 사용)
     // SQL: DELETE FROM notice_like WHERE user_id = ?
